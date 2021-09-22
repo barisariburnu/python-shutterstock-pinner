@@ -9,7 +9,7 @@ from models.shutterstock import Shutterstock
 if __name__ == '__main__':
     pinterest = Pinterest()
     pins_in_board = pinterest.board_feed()
-    src_of_pined_images = {item["link"] for item in pins_in_board if "link" in item.keys()}
+    src_of_pinned_images = {item["link"] for item in pins_in_board if "link" in item.keys()}
 
     for page_num in range(1, 100):
         shutterstock = Shutterstock(page_num=page_num)
@@ -20,22 +20,24 @@ if __name__ == '__main__':
             img = shutterstock.get_image_from_detail_page(url)
             print(f"i:{i}; {url}")
 
-            if url not in src_of_pined_images:
+            if url not in src_of_pinned_images:
                 sleep_time = 1 * (36 + random.randint(3, 6))
-                pined = False
+                pinned = False
 
-                while not pined:
+                while not pinned:
                     try:
                         pinterest.upload(img["src"], url, img["alt"])
-                        pined = True
+                        pinned = True
                     except Exception as ex:
                         print(f"Exception as trying to pin. Exception: {ex}")
                         sleep_time *= 3
                         time.sleep(sleep_time)
+                    finally:
+                        sleep_time = 1 * (36 + random.randint(3, 6))
 
-                print(f"Image was pined. Source: {url}")
+                print(f"Image was pinned. Source: {url}")
                 time.sleep(sleep_time)
             else:
-                print(f"Image is already pined.src: {url}")
+                print(f"Image is already pinned. Source: {url}")
 
     print('Here comes the end')
