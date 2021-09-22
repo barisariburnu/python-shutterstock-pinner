@@ -20,7 +20,7 @@ if __name__ == '__main__':
             img = shutterstock.get_image_from_detail_page(url)
             print(f"i:{i}; {url}")
 
-            if img["src"] not in src_of_pined_images:
+            if url not in src_of_pined_images:
                 sleep_time = 1 * (36 + random.randint(3, 6))
                 pined = False
 
