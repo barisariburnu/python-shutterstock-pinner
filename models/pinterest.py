@@ -24,12 +24,12 @@ class Pinterest:
     def board_feed(self):
         return self.pinterest.board_feed(board_id=BOARD_ID)
 
-    def upload(self, image_url, target_url, title):
+    def upload(self, image_url, target_url):
         self.pinterest.pin(
             board_id=BOARD_ID,
             image_url=image_url,
-            description=title,
-            title=title,
+            description="",
+            title="",
             link=target_url
         )
 

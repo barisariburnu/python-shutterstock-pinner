@@ -21,22 +21,18 @@ if __name__ == '__main__':
             print(f"i:{i}; {url}")
 
             if url not in src_of_pinned_images:
-                sleep_time = 1 * (36 + random.randint(3, 6))
                 pinned = False
 
                 while not pinned:
                     try:
-                        pinterest.upload(img["src"], url, img["alt"])
+                        pinterest.upload(img, url)
                         pinned = True
                     except Exception as ex:
                         print(f"Exception as trying to pin. Exception: {ex}")
-                        sleep_time *= 3
-                        time.sleep(sleep_time)
-                    finally:
-                        sleep_time = 1 * (36 + random.randint(3, 6))
+                        time.sleep(config.SLEEP_TIME)
 
                 print(f"Image was pinned. Source: {url}")
-                time.sleep(sleep_time)
+                time.sleep(config.SLEEP_TIME)
             else:
                 print(f"Image is already pinned. Source: {url}")
 
