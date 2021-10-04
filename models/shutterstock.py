@@ -17,8 +17,3 @@ class Shutterstock:
         urls = soup.find_all('a', href=True, class_="z_h_81637")
         return urls
 
-    def get_image_from_detail_page(self, url):
-        page = requests.get(url, headers={"User-Agent": self.user_agent})
-        soup = BeautifulSoup(page.content, "html.parser")
-        img = soup.find_all("img", class_="m_t_c4504")[0]['src']
-        return img
