@@ -6,40 +6,62 @@ from models.pinterest import Pinterest
 from models.shutterstock import Shutterstock
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    pinterest = Pinterest()
-    db = pickledb.load(f'database/board_{config.BOARD_ID}.db', True)
+def parse_image_url(url):
+    parts = url.split('/')[-2:]
+    key = parts[1]
+    value = parts[0]
+    return key, value
 
-    for page_num in range(1, 100, 1):
+
+def construct_image_url(key, value):
+    name = '-'.join(key.split('-')[:-1])
+    _id = key.split('-')[-1:][0]
+    return f'{config.SHUTTERSTOCK_IMAGE_URL}/{value}/{name}-600w-{_id}.jpg'
+
+
+def pin_image(pinterest, db, image_url, source_url, key, value, max_retries=3):
+    retry_count = 0
+    while retry_count < max_retries:
+        try:
+            pinterest.upload(image_url, source_url)
+            db.set(key, value)
+            return True
+        except Exception as ex:
+            retry_count += 1
+            print(f"Retry {retry_count}/{max_retries}: Exception while trying to pin. Exception: {ex}")
+            time.sleep(config.RETRY_DELAY)
+    return False
+
+
+def main():
+    pinterest = Pinterest()
+    db = pickledb.load(f'database/board_{config.PINTEREST_BOARD_ID}.db', True)
+
+    for page_num in range(1, config.MAX_PAGES + 1):
         shutterstock = Shutterstock(page_num=page_num)
         urls = shutterstock.get_all_images_from_page()
 
-        for i in range(len(urls)):
-            url = f"{config.SHUTTER_STOCK_URL}{urls[i]['href']}"
-            print(f"p:{page_num}; i:{i}; {url}")
+        for i, url_data in enumerate(urls):
+            url = f"{config.SHUTTERSTOCK_URL}{url_data['href']}"
+            print(f"Page: {page_num}; Image: {i}; URL: {url}")
 
-            key = url.split('/')[-2:][1]
-            value = url.split('/')[-2:][0]
+            key, value = parse_image_url(url)
 
             if not db.get(key):
-                pinned = False
-                name = '-'.join(key.split('-')[:-1])
-                _id = key.split('-')[-1:][0]
-                img = f'{config.SHUTTER_STOCK_IMAGE_URL}/{value}/{name}-600w-{_id}.jpg'
+                image_url = construct_image_url(key, value)
+                success = pin_image(pinterest, db, image_url, url, key, value)
 
-                while not pinned:
-                    try:
-                        pinterest.upload(img, url)
-                        db.set(key, value)
-                        pinned = True
-                    except Exception as ex:
-                        print(f"Exception as trying to pin. Exception: {ex}")
-                        time.sleep(60)
-
-                print(f"Image was pinned at {datetime.now().strftime('%m/%d/%Y, %H:%M:%S')}")
-                time.sleep(config.SLEEP_TIME)
+                if success:
+                    timestamp = datetime.now().strftime('%m/%d/%Y, %H:%M:%S')
+                    print(f"Image was pinned at {timestamp}")
+                    time.sleep(config.SLEEP_TIME)
+                else:
+                    print(f"Failed to pin image after {config.MAX_RETRIES} retries: {url}")
             else:
                 print(f"Image is already pinned. Source: {url}")
 
-    print('Here comes the end')
+    print('Processing complete')
+
+
+if __name__ == '__main__':
+    main()

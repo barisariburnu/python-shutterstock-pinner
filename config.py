@@ -2,11 +2,15 @@ PINTEREST_EMAIL = ''
 PINTEREST_USERNAME = ''
 PINTEREST_PASSWORD = ''
 
-BOARD_ID = ''
+PINTEREST_BOARD_ID = ''
 
-SHUTTER_STOCK_URL = 'https://www.shutterstock.com'
-SHUTTER_STOCK_IMAGE_URL = 'https://image.shutterstock.com'
-SHUTTER_STOCK_USERNAME = ''
-SHUTTER_SORT_BY = 'popular'  # popular, newest
+SHUTTERSTOCK_URL = 'https://www.shutterstock.com'
+SHUTTERSTOCK_IMAGE_URL = 'https://image.shutterstock.com'
+SHUTTERSTOCK_USERNAME = ''
+SHUTTERSTOCK_SORT_BY = 'popular'
 
-SLEEP_TIME = 420  # seconds
+SLEEP_TIME = 420
+
+MAX_RETRIES = 3
+RETRY_DELAY = 60
+MAX_PAGES = 100

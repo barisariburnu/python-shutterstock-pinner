@@ -141,3 +141,7 @@ cython_debug/
 
 # Data Directory
 data/
+
+# Database Files (keep .db files in database/ for example)
+database/*.db
+!database/board_*.db.example
